@@ -1,0 +1,103 @@
+name: Release
+
+# Push a tag such as v0.1.0 (matching VERSION_NAME in gradle.properties) to
+# build, test and publish the Maven artifacts to GitHub Pages
+# (https://neomambiorg.github.io/freedom-offline-ai/maven) and to create the
+# GitHub release with the notes from CHANGELOG.md.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: macos-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches VERSION_NAME
+        run: |
+          version="$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match VERSION_NAME=${version}" >&2
+            exit 1
+          fi
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test
+        run: ./gradlew --stacktrace :offline-ai:allTests
+
+      - name: Publish to a local Maven directory
+        run: ./gradlew --stacktrace :offline-ai:publishAllPublicationsToPagesRepository
+
+      - name: Merge into the gh-pages branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch origin gh-pages
+            git worktree add site origin/gh-pages
+            git -C site checkout -B gh-pages
+          else
+            git worktree add --detach site
+            git -C site checkout --orphan gh-pages
+            git -C site rm -rf --quiet . || true
+          fi
+          mkdir -p site/maven
+          cp -R offline-ai/build/maven/. site/maven/
+          touch site/.nojekyll
+          cat > site/index.html <<HTML
+          <!doctype html><meta charset="utf-8"><title>Freedom Offline AI SDK — Maven repository</title>
+          <h1>Freedom Offline AI SDK</h1>
+          <p>Maven repository: <code>https://neomambiorg.github.io/freedom-offline-ai/maven</code></p>
+          <p>Group <code>com.neomambi.freedom</code>, artifact <code>offline-ai</code>. Latest: ${VERSION}.</p>
+          <p><a href="https://github.com/NeoMambiOrg/freedom-offline-ai">Source and documentation</a></p>
+          HTML
+          git -C site add -A
+          git -C site commit -m "Publish ${VERSION}" || echo "Nothing to commit"
+          git -C site push origin gh-pages
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="${VERSION}" '
+            $0 ~ "^## \\[" v "\\]" {found=1; next}
+            found && /^## \[/ {exit}
+            found {print}
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md || echo "See CHANGELOG.md." > release-notes.md
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd offline-ai/build/maven && zip -qr "../../../offline-ai-${VERSION}-maven.zip" .)
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "Freedom Offline AI SDK ${VERSION}" \
+            --notes-file release-notes.md \
+            "offline-ai-${VERSION}-maven.zip"
