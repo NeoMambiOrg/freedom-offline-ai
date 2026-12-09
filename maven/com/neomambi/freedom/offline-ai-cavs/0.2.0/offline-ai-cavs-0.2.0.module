@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.neomambi.freedom",
+    "module": "offline-ai-cavs",
+    "version": "0.2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.neomambi.freedom",
+          "module": "offline-ai",
+          "version": {
+            "requires": "0.2.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "offline-ai-cavs-0.2.0.aar",
+          "url": "offline-ai-cavs-0.2.0.aar",
+          "size": 8266140,
+          "sha512": "9f3754c95958bf1398f1eeb28189d3fa2feb576ec9e473cb50f4bb85030a9e2ffbdce0e008beff2b3ac0ed87fb14e57e77632289790f60a042f542ff844a1351",
+          "sha256": "a089a2ffe730082ea647229b285ce1eb068298a9cb554b2abbbc6acec0d714ec",
+          "sha1": "fddada584d1661d1dc4310827d37b2c151c8dd08",
+          "md5": "9d365509de95642b29e9525234dba087"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.java.dev.jna",
+          "module": "jna",
+          "version": {
+            "requires": "5.18.1"
+          },
+          "excludes": [
+            {
+              "group": "*",
+              "module": "*"
+            }
+          ],
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "jna",
+              "type": "aar",
+              "extension": "aar"
+            }
+          }
+        },
+        {
+          "group": "com.neomambi.freedom",
+          "module": "offline-ai",
+          "version": {
+            "requires": "0.2.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "offline-ai-cavs-0.2.0.aar",
+          "url": "offline-ai-cavs-0.2.0.aar",
+          "size": 8266140,
+          "sha512": "9f3754c95958bf1398f1eeb28189d3fa2feb576ec9e473cb50f4bb85030a9e2ffbdce0e008beff2b3ac0ed87fb14e57e77632289790f60a042f542ff844a1351",
+          "sha256": "a089a2ffe730082ea647229b285ce1eb068298a9cb554b2abbbc6acec0d714ec",
+          "sha1": "fddada584d1661d1dc4310827d37b2c151c8dd08",
+          "md5": "9d365509de95642b29e9525234dba087"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "offline-ai-cavs-0.2.0-sources.jar",
+          "url": "offline-ai-cavs-0.2.0-sources.jar",
+          "size": 18258,
+          "sha512": "0df8ed637b99f4250f6662633a65aacf05619c1daa0d4e93c1a5445f3ca82dfd3b71cef087ec261582c8492e54908f8ec379995de06631bad3f1c4926a05676b",
+          "sha256": "dd64a96506bf7693d1a83bc344b97924a1cb5010e5ec2c1efd5b0cbf234ff8a8",
+          "sha1": "938ecc17d7d3afce7b53926bb0bd71b5e4d95bbd",
+          "md5": "7f1de8a44a4e14c4d11115da558622ee"
+        }
+      ]
+    }
+  ]
+}
