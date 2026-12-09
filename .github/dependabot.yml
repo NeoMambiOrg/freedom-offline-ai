@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      all:
+        patterns: [\"*\"]
     open-pull-requests-limit: 5
     ignore:
       # 1.3.0 raises minSdk to 28; the SDK supports Android 7.0 (API 24).
@@ -13,3 +16,6 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      all:
+        patterns: [\"*\"]
