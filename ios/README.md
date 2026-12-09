@@ -57,3 +57,23 @@ To localise the texts, set `BackgroundDownloadBridge.texts` and
 These files are part of the SDK and licensed under Apache-2.0;
 `BackgroundDownloadBridge.swift` contains portions adapted from Google AI Edge
 Gallery (see the header and [NOTICE](../NOTICE)).
+
+## Optional: CAVS DB delivery
+
+To pull models from a CAVS DB hub (see [`docs/MODEL_DELIVERY.md`](../docs/MODEL_DELIVERY.md)):
+
+1. Download `OfflineAiCavs-swift.zip` from the
+   [release](https://github.com/NeoMambiOrg/freedom-offline-ai/releases): it is a
+   local Swift package (`Package.swift`, the generated Swift bindings and a
+   reference to `OfflineAiCavsFFI.xcframework.zip` with its checksum). Unzip it
+   into your project and add it as a local package; link the `OfflineAiCavs`
+   product to the app target.
+2. Copy [`CavsDeliveryBridge.swift`](CavsDeliveryBridge.swift) into the app
+   target (replace `import ComposeApp` as above).
+3. Install it at launch, before the first download:
+
+```swift
+CavsDeliveries.shared.install(delivery: CavsDeliveryBridge())
+```
+
+Without these steps the SDK downloads every model over HTTPS.

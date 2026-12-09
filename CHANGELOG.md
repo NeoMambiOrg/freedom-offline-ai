@@ -7,6 +7,27 @@ change between minor versions.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
+### Added
+
+- Model delivery from a CAVS DB model hub: `ModelDownloadRequest.cavs`
+  (`CavsSource`), the `CavsDelivery` interface and `CavsDeliveries` registry,
+  and `DeliveryPlan`, which orders the routes CAVS → `url` → `mirrors`. The
+  CAVS client is the optional artifact `com.neomambi.freedom:offline-ai-cavs`
+  (found through `ServiceLoader` on Android; a Swift bridge on iOS). Network
+  failures retry the hub twice, any other failure falls back to HTTPS at once.
+- `ModelDownloadRequest.mirrors`: HTTPS URLs tried after `url` answers with an
+  error status. The auth token is only sent to `url`.
+- `docs/MODEL_DELIVERY.md` and `docs/MODEL_HUB_API.md` (the public API of Neo
+  Mambí's model hub: catalogue, direct HTTPS download, CAVS sync).
+
+### Fixed
+
+- Android: `observeAll()` could attribute a download to the worker's class
+  name (a tag WorkManager adds to every request) instead of its model, so
+  lists showed no progress. Requests now carry a `model_id:` tag.
+
 ## [0.1.0] - 2026-12-09
 
 First public release, extracted from the Neo Mambí IA Chat app.

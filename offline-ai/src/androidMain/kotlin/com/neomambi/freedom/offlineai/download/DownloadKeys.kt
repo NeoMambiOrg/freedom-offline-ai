@@ -33,6 +33,21 @@ internal object DownloadKeys {
     fun uniqueWorkName(modelId: String) = UNIQUE_PREFIX + modelId
 
     private const val SIZE_TAG_PREFIX = "model_size:"
+    private const val MODEL_ID_TAG_PREFIX = "model_id:"
+
+    fun modelIdTag(modelId: String) = MODEL_ID_TAG_PREFIX + modelId
+
+    /**
+     * The model a download belongs to. WorkManager also tags every request
+     * with the worker's class name, so the bare-id tag (kept for requests
+     * enqueued by older versions) is only a fallback.
+     */
+    fun modelIdFromTags(tags: Set<String>): String? =
+        tags.firstOrNull { it.startsWith(MODEL_ID_TAG_PREFIX) }?.removePrefix(MODEL_ID_TAG_PREFIX)
+            ?: tags.firstOrNull {
+                it != WORK_TAG && !it.startsWith("androidx.work.") && !isSizeTag(it) &&
+                    it != DownloadWorker::class.java.name
+            }
 
     /** Tag that carries the expected size, for showing a paused download's progress. */
     fun sizeTag(bytes: Long) = SIZE_TAG_PREFIX + bytes

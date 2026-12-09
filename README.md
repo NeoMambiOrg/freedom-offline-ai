@@ -59,7 +59,7 @@ In the shared module of your Kotlin Multiplatform project:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.neomambi.freedom:offline-ai:0.1.0")
+            implementation("com.neomambi.freedom:offline-ai:0.2.0")
         }
     }
 }
@@ -80,7 +80,7 @@ the Kotlin code. Copy them from [`ios/`](ios) into your Xcode target and:
    ```kotlin
    iosTarget.binaries.framework {
        baseName = "Shared"
-       export("com.neomambi.freedom:offline-ai:0.1.0")
+       export("com.neomambi.freedom:offline-ai:0.2.0")
    }
    // and declare the dependency with api(...) instead of implementation(...)
    ```
@@ -177,6 +177,18 @@ downloads.observe("gemma-4-e2b").collect { status ->
 On iOS use `IosDownloadOrchestrator(bridge = BackgroundDownloadBridge.shared,
 storage = IosStorageLocator(), store = …)`. The SDK does not include a model
 catalogue: your app decides which models to offer and where they come from.
+
+### Faster, resumable downloads from a CAVS DB hub
+
+A request can also name a [CAVS DB](docs/MODEL_DELIVERY.md) model hub
+(`cavs = CavsSource(hub, namespace, key, version)`) and fallback URLs
+(`mirrors`). With the optional `com.neomambi.freedom:offline-ai-cavs` artifact
+installed, the model then arrives as verified chunks: an interrupted download
+continues where it stopped and an update transfers only what changed. Without
+it, or if the hub fails, the same request is downloaded over HTTPS.
+
+Neo Mambí runs a public hub with the models IA Chat offers; anyone can use it,
+no key needed: see [docs/MODEL_HUB_API.md](docs/MODEL_HUB_API.md).
 
 ### Search your documents
 
