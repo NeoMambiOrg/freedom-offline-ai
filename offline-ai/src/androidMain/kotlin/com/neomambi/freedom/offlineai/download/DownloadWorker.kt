@@ -37,6 +37,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.ServiceLoader
 import com.neomambi.freedom.offlineai.OfflineAi
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -90,6 +93,129 @@ class DownloadWorker(
             setForeground(makeForegroundInfo(model.name, 0L, model.sizeBytes))
         } catch (_: Throwable) { /* ignore foreground errors when no notification permission */ }
 
+        // CAVS first (only when a CAVS implementation is installed and no plain
+        // HTTPS download was already half done), then each HTTPS URL in turn.
+        val routes = DeliveryPlan.routes(model, cavsAvailable = cavsDelivery() != null)
+        val cavsRoute = routes.filterIsInstance<DeliveryRoute.Cavs>().firstOrNull()
+        val httpsPartial = tmpFile.exists() && tmpFile.length() > 0L
+        if (cavsRoute != null && !httpsPartial && runAttemptCount < DeliveryPlan.MAX_CAVS_NETWORK_ATTEMPTS) {
+            pullFromCavs(model, cavsRoute.source, modelDir, finalFile)?.let { return it }
+        } else if (cavsRoute != null) {
+            // Not using the hub this time: drop what an earlier attempt left.
+            File(DeliveryPlan.cavsWorkDir(modelDir.absolutePath)).deleteRecursively()
+        }
+
+        val urls = routes.filterIsInstance<DeliveryRoute.Https>().map { it.url }.ifEmpty { listOf(downloadUrl) }
+        for ((index, url) in urls.withIndex()) {
+            val hasNext = index < urls.lastIndex
+            // The token belongs to the catalogue's own server, never to a mirror.
+            val token = if (url == downloadUrl) authToken else ""
+            httpsAttempt(model, url, token, tmpFile, finalFile, hasNext)?.let { return it }
+        }
+        return failure(strings.downloadFailed, model, "no_source")
+    }
+
+    /**
+     * Pulls [model] from its CAVS hub. Returns the worker result when the
+     * pull settled the download (success, a retry, or a cancellation), or
+     * null to go on with HTTPS.
+     */
+    private suspend fun pullFromCavs(
+        model: ModelDownloadRequest,
+        source: CavsSource,
+        modelDir: File,
+        finalFile: File,
+    ): Result? {
+        val delivery = cavsDelivery() ?: return null
+        val workDir = File(DeliveryPlan.cavsWorkDir(modelDir.absolutePath))
+        val throttle = ProgressThrottle(minIntervalMs = EMIT_INTERVAL_MS, minFraction = 0.01)
+        var lastBytes = 0L
+        var lastTime = System.currentTimeMillis()
+        val listener = object : CavsPullListener {
+            override fun onProgress(writing: Boolean, done: Long, total: Long) {
+                val shown = if (writing) total else done
+                val now = System.currentTimeMillis()
+                if (!throttle.shouldEmit(now, shown, total)) return
+                val rate = if (writing) 0L else ((shown - lastBytes).coerceAtLeast(0L) * 1000L) / (now - lastTime).coerceAtLeast(1L)
+                val eta = if (rate > 0 && total > 0) ((total - shown) * 1000L) / rate else 0L
+                lastBytes = shown
+                lastTime = now
+                setProgressAsync(workDataOf(
+                    DownloadKeys.PROGRESS_MODEL_ID to model.id,
+                    DownloadKeys.PROGRESS_BYTES_DOWNLOADED to shown,
+                    DownloadKeys.PROGRESS_TOTAL_BYTES to total,
+                    DownloadKeys.PROGRESS_RATE_BPS to rate,
+                    DownloadKeys.PROGRESS_ETA_MS to eta,
+                ))
+                runCatching { setForegroundAsync(makeForegroundInfo(model.name, shown, total)) }
+            }
+
+            override fun isCancelled(): Boolean = isStopped
+        }
+        val request = CavsPullRequest(
+            source = source,
+            workDir = workDir.absolutePath,
+            destFile = finalFile.absolutePath,
+            expectedSha256 = model.sha256,
+            expectedSize = model.sizeBytes,
+        )
+        val result = withContext(Dispatchers.IO) {
+            runCatching { delivery.pull(request, listener) }
+                .getOrElse { CavsPullResult(CavsFailure.STORAGE, it.message) }
+        }
+        if (result.succeeded) {
+            validateDownloadedFile(finalFile)?.let { reason ->
+                finalFile.delete()
+                return failure(reason, model, "invalid_file")
+            }
+            persistModel(model, finalFile)
+            cancelEndNotification(model.id)
+            logOutcome(DownloadEvent.Type.COMPLETED, model, "cavs")
+            return successOf(model.id)
+        }
+        return when (result.failure) {
+            CavsFailure.CANCELLED -> {
+                // Stopped by WorkManager (cancelled, or the network constraint
+                // no longer holds): the work repository stays for the next run.
+                val reason = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) stopReason else null
+                if (reason == WorkInfo.STOP_REASON_CONSTRAINT_CONNECTIVITY) {
+                    notifyEnd(DownloadOutcome.PAUSED, model)
+                    logOutcome(DownloadEvent.Type.PAUSED, model, "connectivity")
+                    Result.retry()
+                } else {
+                    logOutcome(DownloadEvent.Type.CANCELLED, model)
+                    failure(strings.downloadFailed)
+                }
+            }
+            CavsFailure.NETWORK -> if (DeliveryPlan.retryCavs(CavsFailure.NETWORK, runAttemptCount + 1)) {
+                notifyEnd(DownloadOutcome.PAUSED, model)
+                logOutcome(DownloadEvent.Type.PAUSED, model, "cavs_network")
+                Result.retry()
+            } else {
+                workDir.deleteRecursively()
+                null
+            }
+            else -> {
+                // Not found, integrity, storage or space: HTTPS takes over now.
+                workDir.deleteRecursively()
+                logOutcome(DownloadEvent.Type.PAUSED, model, "cavs_${result.failure?.name?.lowercase()}")
+                null
+            }
+        }
+    }
+
+    /**
+     * One plain HTTPS attempt from [downloadUrl]. Returns null when the server
+     * answered with an error status and [hasNext] says another URL can be tried.
+     */
+    private suspend fun httpsAttempt(
+        model: ModelDownloadRequest,
+        downloadUrl: String,
+        authToken: String,
+        tmpFile: File,
+        finalFile: File,
+        hasNext: Boolean,
+    ): Result? {
         val existingBytes = if (tmpFile.exists()) tmpFile.length() else 0L
 
         return try {
@@ -103,6 +229,7 @@ class DownloadWorker(
             }.execute { response ->
                 val statusCode = response.status.value
                 if (statusCode !in 200..206) {
+                    if (hasNext) return@execute null
                     return@execute failure("HTTP $statusCode: ${response.status.description}", model, "http_$statusCode")
                 }
                 val contentLength = response.headers[HttpHeaders.ContentLength]?.toLongOrNull() ?: 0L
@@ -361,6 +488,20 @@ class DownloadWorker(
     companion object {
         @Volatile
         internal var dependencies: Dependencies? = null
+
+        /**
+         * The installed [CavsDelivery]: the one passed to [CavsDeliveries.install],
+         * or else the first found through `ServiceLoader` (the optional
+         * `offline-ai-cavs` artifact registers itself there).
+         */
+        internal fun cavsDelivery(): CavsDelivery? {
+            CavsDeliveries.installed?.let { return it }
+            val found = runCatching {
+                ServiceLoader.load(CavsDelivery::class.java, CavsDelivery::class.java.classLoader).firstOrNull()
+            }.getOrNull()
+            if (found != null) CavsDeliveries.install(found)
+            return found
+        }
 
         internal val json = Json { ignoreUnknownKeys = true }
 

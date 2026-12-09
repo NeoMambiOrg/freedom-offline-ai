@@ -12,6 +12,9 @@ import kotlinx.serialization.Serializable
  * for catalogues that list relative paths). The file is saved as
  * `<modelsBaseDir>/<id>/<fileName>`; when [sha256] is set the download is
  * rejected unless the file matches it.
+ *
+ * Delivery order (see [DeliveryPlan]): [cavs] when set and a [CavsDelivery]
+ * is installed, then [url], then each of [mirrors].
  */
 @Serializable
 data class ModelDownloadRequest(
@@ -29,4 +32,8 @@ data class ModelDownloadRequest(
     val supportAudio: Boolean = false,
     val description: String? = null,
     val license: String? = null,
+    /** CAVS DB hub location of the same file; optional. */
+    val cavs: CavsSource? = null,
+    /** HTTPS URLs of the same file tried after [url] fails, in order. */
+    val mirrors: List<String> = emptyList(),
 )

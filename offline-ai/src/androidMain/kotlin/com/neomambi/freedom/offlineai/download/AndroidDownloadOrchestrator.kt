@@ -82,6 +82,7 @@ class AndroidDownloadOrchestrator(
             .setBackoffCriteria(BackoffPolicy.LINEAR, 15, TimeUnit.SECONDS)
             .addTag(DownloadKeys.sizeTag(model.sizeBytes))
             .addTag(DownloadKeys.WORK_TAG)
+            .addTag(DownloadKeys.modelIdTag(model.id))
             .addTag(model.id)
             .build()
         workManager.enqueueUniqueWork(
@@ -106,9 +107,7 @@ class AndroidDownloadOrchestrator(
         return workManager.getWorkInfosByTagFlow(DownloadKeys.WORK_TAG)
             .map { infos ->
                 infos.mapNotNull { info ->
-                    val modelId = info.tags.firstOrNull {
-                        it != DownloadKeys.WORK_TAG && !it.startsWith("androidx.work.") && !DownloadKeys.isSizeTag(it)
-                    } ?: return@mapNotNull null
+                    val modelId = DownloadKeys.modelIdFromTags(info.tags) ?: return@mapNotNull null
                     modelId to mapSingle(modelId, info)
                 }.toMap()
             }

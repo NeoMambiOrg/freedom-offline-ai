@@ -20,6 +20,8 @@ import kotlinx.cinterop.get
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
@@ -61,12 +63,13 @@ class IosDownloadOrchestrator(
     private val json = Json { ignoreUnknownKeys = true }
 
     @Serializable
-    private data class Metadata(val dtoJson: String)
+    private data class Metadata(val dtoJson: String, val urlIndex: Int = 0)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val statuses = MutableStateFlow<Map<String, DownloadStatus>>(emptyMap())
     private val rateSamples = mutableMapOf<String, Pair<Long, Long>>()
     private val throttles = mutableMapOf<String, ProgressThrottle>()
+    private val cavsJobs = mutableMapOf<String, Job>()
 
     init {
         bridge.setListener(object : NativeDownloadListener {
@@ -96,6 +99,7 @@ class IosDownloadOrchestrator(
                         set(DownloadStatus.Cancelled(modelId))
                         log(DownloadEvent.Type.CANCELLED, modelId)
                     }
+                    filePath == null && startNextUrl(metadata) -> Unit
                     filePath == null -> {
                         set(DownloadStatus.Failed(modelId, error ?: OfflineAi.strings.downloadFailed))
                         log(DownloadEvent.Type.FAILED, modelId, if (httpStatus != 0) "http_$httpStatus" else "network")
@@ -119,16 +123,112 @@ class IosDownloadOrchestrator(
             }
             return
         }
-        bridge.start(
-            modelId = model.id,
-            url = model.url,
-            authToken = authToken.orEmpty(),
-            metadata = json.encodeToString(Metadata.serializer(), Metadata(json.encodeToString(ModelDownloadRequest.serializer(), model))),
-        )
+        val cavs = DeliveryPlan.routes(model).filterIsInstance<DeliveryRoute.Cavs>().firstOrNull()
+        if (cavs != null) {
+            pullFromCavs(model, cavs.source, authToken.orEmpty())
+        } else {
+            startHttps(model, authToken.orEmpty(), urlIndex = 0)
+        }
     }
 
     override fun cancel(modelId: String) {
+        cavsJobs.remove(modelId)?.cancel()
         bridge.cancel(modelId)
+    }
+
+    /** The HTTPS URLs of [model], primary first; see [DeliveryPlan]. */
+    private fun httpsUrls(model: ModelDownloadRequest): List<String> =
+        DeliveryPlan.routes(model, cavsAvailable = false).filterIsInstance<DeliveryRoute.Https>().map { it.url }
+            .ifEmpty { listOf(model.url) }
+
+    private fun startHttps(model: ModelDownloadRequest, authToken: String, urlIndex: Int) {
+        val urls = httpsUrls(model)
+        val url = urls[urlIndex.coerceIn(0, urls.lastIndex)]
+        bridge.start(
+            modelId = model.id,
+            url = url,
+            // The token belongs to the catalogue's own server, never to a mirror.
+            authToken = if (url == model.url) authToken else "",
+            metadata = json.encodeToString(
+                Metadata.serializer(),
+                Metadata(json.encodeToString(ModelDownloadRequest.serializer(), model), urlIndex),
+            ),
+        )
+    }
+
+    /** After a failed HTTPS download, starts the next URL of the same model. True when there was one. */
+    private fun startNextUrl(metadata: String): Boolean {
+        val meta = runCatching { json.decodeFromString(Metadata.serializer(), metadata) }.getOrNull() ?: return false
+        val model = runCatching { json.decodeFromString(ModelDownloadRequest.serializer(), meta.dtoJson) }.getOrNull()
+            ?: return false
+        if (meta.urlIndex + 1 > httpsUrls(model).lastIndex) return false
+        startHttps(model, authToken = "", urlIndex = meta.urlIndex + 1)
+        return true
+    }
+
+    /**
+     * Pulls [model] from its CAVS hub in this process (a background URLSession
+     * cannot run it). Network failures are retried once after a pause; any
+     * other failure, or a second network failure, falls back to HTTPS.
+     */
+    private fun pullFromCavs(model: ModelDownloadRequest, source: CavsSource, authToken: String) {
+        val delivery = CavsDeliveries.installed ?: return startHttps(model, authToken, 0)
+        cavsJobs.remove(model.id)?.cancel()
+        val modelDir = IosFiles.ensureDir("${storage.modelsBaseDir()}/${model.id}")
+        val workDir = DeliveryPlan.cavsWorkDir(modelDir)
+        val target = finalPath(model)
+        cavsJobs[model.id] = scope.launch {
+            var attempt = 1
+            while (true) {
+                val job = coroutineContext[Job]
+                val listener = object : CavsPullListener {
+                    override fun onProgress(writing: Boolean, done: Long, total: Long) {
+                        handleProgress(model.id, if (writing) total else done, total)
+                    }
+
+                    override fun isCancelled(): Boolean = job?.isActive != true
+                }
+                val request = CavsPullRequest(source, workDir, target, model.sha256, model.sizeBytes)
+                val result = runCatching { delivery.pull(request, listener) }
+                    .getOrElse { CavsPullResult(CavsFailure.STORAGE, it.message) }
+                when {
+                    result.succeeded -> {
+                        val ok = runCatching {
+                            DownloadedModels.validate(IosFiles.size(target), head(target))?.let { error(it) }
+                            IosFiles.excludeFromBackup(target)
+                            persist(model, target)
+                        }
+                        if (ok.isSuccess) {
+                            set(DownloadStatus.Succeeded(model.id))
+                            log(DownloadEvent.Type.COMPLETED, model.id, "cavs")
+                        } else {
+                            IosFiles.delete(target)
+                            set(DownloadStatus.Failed(model.id, ok.exceptionOrNull()?.message))
+                            log(DownloadEvent.Type.FAILED, model.id, "invalid_file")
+                        }
+                        break
+                    }
+                    result.failure == CavsFailure.CANCELLED || job?.isActive != true -> {
+                        set(DownloadStatus.Cancelled(model.id))
+                        log(DownloadEvent.Type.CANCELLED, model.id)
+                        break
+                    }
+                    DeliveryPlan.retryCavs(result.failure!!, attempt) -> {
+                        set(DownloadStatus.Running(model.id, 0L, model.sizeBytes, 0L, 0L, isPaused = true))
+                        log(DownloadEvent.Type.PAUSED, model.id, "cavs_network")
+                        attempt++
+                        delay(CAVS_RETRY_DELAY_MS)
+                    }
+                    else -> {
+                        IosFiles.delete(workDir)
+                        log(DownloadEvent.Type.PAUSED, model.id, "cavs_${result.failure?.name?.lowercase()}")
+                        startHttps(model, authToken, 0)
+                        break
+                    }
+                }
+            }
+            cavsJobs.remove(model.id)
+        }
     }
 
     override fun observe(modelId: String): Flow<DownloadStatus> =
@@ -235,5 +335,6 @@ class IosDownloadOrchestrator(
 
     private companion object {
         val HASH_CHUNK_BYTES: ULong = 4UL * 1024UL * 1024UL
+        const val CAVS_RETRY_DELAY_MS = 15_000L
     }
 }
