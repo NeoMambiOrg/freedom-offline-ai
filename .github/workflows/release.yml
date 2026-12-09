@@ -11,8 +11,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: release
@@ -21,9 +19,6 @@ concurrency:
 jobs:
   publish:
     runs-on: macos-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -75,13 +70,6 @@ jobs:
           git -C site add -A
           git -C site commit -m "Publish ${VERSION}" || echo "Nothing to commit"
           git -C site push origin gh-pages
-
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deployment
-        uses: actions/deploy-pages@v4
 
       - name: Release notes from CHANGELOG.md
         run: |
