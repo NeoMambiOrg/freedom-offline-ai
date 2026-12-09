@@ -1,0 +1,200 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../offline-ai/0.2.0/offline-ai-0.2.0.module",
+    "group": "com.neomambi.freedom",
+    "module": "offline-ai",
+    "version": "0.2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "offline-ai.aar",
+          "url": "offline-ai-android-0.2.0.aar",
+          "size": 222424,
+          "sha512": "59c8f9f801f757a3bf76f1a2c85ee3bf20da25155abf8f22e04b23dce3d9bf204d080273cedd3e069f62de5afaa872f83b9f0b05c3a2d81f74aac065a3e18b82",
+          "sha256": "bb8451f0f05213b81a0bd640696a19d265d8de001257bed0cbe00fc968a6b925",
+          "sha1": "0fe29a13f18c8301f172714dd26e375d6d8c4510",
+          "md5": "0a14ef4a9214908822d37dabdc4bbe5b"
+        }
+      ]
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-play-services",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.19.1"
+          }
+        },
+        {
+          "group": "androidx.work",
+          "module": "work-runtime-ktx",
+          "version": {
+            "requires": "2.12.0"
+          }
+        },
+        {
+          "group": "androidx.documentfile",
+          "module": "documentfile",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "io.ktor",
+          "module": "ktor-client-core",
+          "version": {
+            "requires": "3.6.0"
+          }
+        },
+        {
+          "group": "io.ktor",
+          "module": "ktor-client-okhttp",
+          "version": {
+            "requires": "3.6.0"
+          }
+        },
+        {
+          "group": "com.google.ai.edge.litertlm",
+          "module": "litertlm-android",
+          "version": {
+            "requires": "0.18.1"
+          }
+        },
+        {
+          "group": "com.google.android.gms",
+          "module": "play-services-tflite-java",
+          "version": {
+            "requires": "16.5.0"
+          }
+        },
+        {
+          "group": "com.google.android.gms",
+          "module": "play-services-tflite-gpu",
+          "version": {
+            "requires": "16.5.0"
+          }
+        },
+        {
+          "group": "com.google.mediapipe",
+          "module": "tasks-text",
+          "version": {
+            "requires": "1.1.1"
+          }
+        },
+        {
+          "group": "com.tom-roush",
+          "module": "pdfbox-android",
+          "version": {
+            "requires": "2.0.27.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "offline-ai.aar",
+          "url": "offline-ai-android-0.2.0.aar",
+          "size": 222424,
+          "sha512": "59c8f9f801f757a3bf76f1a2c85ee3bf20da25155abf8f22e04b23dce3d9bf204d080273cedd3e069f62de5afaa872f83b9f0b05c3a2d81f74aac065a3e18b82",
+          "sha256": "bb8451f0f05213b81a0bd640696a19d265d8de001257bed0cbe00fc968a6b925",
+          "sha1": "0fe29a13f18c8301f172714dd26e375d6d8c4510",
+          "md5": "0a14ef4a9214908822d37dabdc4bbe5b"
+        }
+      ]
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "offline-ai-android-0.2.0-sources.jar",
+          "url": "offline-ai-android-0.2.0-sources.jar",
+          "size": 45963,
+          "sha512": "c2a6a8b246db8d056aa915fdb5bec6269096faace85a9bcbc52759dc2a2a90f3a03624a7cee0b8c574679b3762c710dd73995e68e10ad403e0e69ccc8de7b921",
+          "sha256": "4476ba96d74b5629273b539ba8d6dd6ec14b2ad6cd6bc4ac8d2684307540ea24",
+          "sha1": "5e5de2c1e104f6aa1e81e429cfd9e19e1ea6f85d",
+          "md5": "e27e72d2586674288f1ab086b6a6dab3"
+        }
+      ]
+    }
+  ]
+}
