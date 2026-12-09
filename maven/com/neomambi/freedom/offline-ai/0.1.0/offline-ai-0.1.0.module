@@ -1,0 +1,233 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.neomambi.freedom",
+    "module": "offline-ai",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "metadataApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "offline-ai-metadata-0.1.0.jar",
+          "url": "offline-ai-0.1.0.jar",
+          "size": 17504,
+          "sha512": "bba8a754b8a266a5315740e776e87aea87905f4de8dea65cb3479f5ebe774bdeed5db2910c87b156bbf5c11bc9b5e315733c4507751a961d6cfa38c94d600b22",
+          "sha256": "8adef5f41cd1f2deb4c91f3593e3e1b587b971299418993b36c83bba7af3ae80",
+          "sha1": "25fb68ac1d72e1b712cbcad550349cbc691c6ee0",
+          "md5": "9af2a98a7be13e3ba03e867e5c1c5ba8"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "offline-ai-kotlin-0.1.0-sources.jar",
+          "url": "offline-ai-0.1.0-sources.jar",
+          "size": 38515,
+          "sha512": "0776adf28edb150255620f3b88c1b48b2e6b96a5ce49a915952e8716a2328f0f7b38ea857d18775fd8c8ad2b73e2d01cfe9b5bc92d02944279c313f0d7293839",
+          "sha256": "82f3edd13eafba6cc62ce8b9f6d844eb132e1b5947f170e2528de87630b2474d",
+          "sha1": "7c04190a53d92cb5e341f500fef23539df429b28",
+          "md5": "80678b158581208d0a85e67e1b2935f0"
+        }
+      ]
+    },
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../offline-ai-android/0.1.0/offline-ai-android-0.1.0.module",
+        "group": "com.neomambi.freedom",
+        "module": "offline-ai-android",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../offline-ai-android/0.1.0/offline-ai-android-0.1.0.module",
+        "group": "com.neomambi.freedom",
+        "module": "offline-ai-android",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../offline-ai-android/0.1.0/offline-ai-android-0.1.0.module",
+        "group": "com.neomambi.freedom",
+        "module": "offline-ai-android",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../offline-ai-iosarm64/0.1.0/offline-ai-iosarm64-0.1.0.module",
+        "group": "com.neomambi.freedom",
+        "module": "offline-ai-iosarm64",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../offline-ai-iosarm64/0.1.0/offline-ai-iosarm64-0.1.0.module",
+        "group": "com.neomambi.freedom",
+        "module": "offline-ai-iosarm64",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../offline-ai-iosarm64/0.1.0/offline-ai-iosarm64-0.1.0.module",
+        "group": "com.neomambi.freedom",
+        "module": "offline-ai-iosarm64",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../offline-ai-iossimulatorarm64/0.1.0/offline-ai-iossimulatorarm64-0.1.0.module",
+        "group": "com.neomambi.freedom",
+        "module": "offline-ai-iossimulatorarm64",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../offline-ai-iossimulatorarm64/0.1.0/offline-ai-iossimulatorarm64-0.1.0.module",
+        "group": "com.neomambi.freedom",
+        "module": "offline-ai-iossimulatorarm64",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../offline-ai-iossimulatorarm64/0.1.0/offline-ai-iossimulatorarm64-0.1.0.module",
+        "group": "com.neomambi.freedom",
+        "module": "offline-ai-iossimulatorarm64",
+        "version": "0.1.0"
+      }
+    }
+  ]
+}

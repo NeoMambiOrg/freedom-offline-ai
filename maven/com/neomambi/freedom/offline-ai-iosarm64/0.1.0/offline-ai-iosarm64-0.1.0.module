@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../offline-ai/0.1.0/offline-ai-0.1.0.module",
+    "group": "com.neomambi.freedom",
+    "module": "offline-ai",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "offline-ai-iosArm64Main-0.1.0.klib",
+          "url": "offline-ai-iosarm64-0.1.0.klib",
+          "size": 162399,
+          "sha512": "91534e56ea9a9e4fb4a3c16f8f74c48f9be1e73adb0f78c6256097a3ba65210d90125916491e7ec9cf537190cd7b64247c699e5a59e0a007eca2bc3c23dfc7e1",
+          "sha256": "9745ba095ddff71812b810aae5c132a562293778282c6b5ddaffb1214d844904",
+          "sha1": "381d47883dc2ea38b94d42655fa78906f0b6568e",
+          "md5": "5c9300b7ef6a0d111f0f7dba5f9ef040"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "offline-ai-iosarm64-0.1.0-sources.jar",
+          "url": "offline-ai-iosarm64-0.1.0-sources.jar",
+          "size": 38515,
+          "sha512": "45365f836b3fe743f8f93bc01115b26b2c36a1a47e92b2ffa8ff5eac38f44cc7f9fb49dba5d20c38cc866bfe0f779fd4f10cf7145f097becf98c394803155b35",
+          "sha256": "9ce6b756f762f9114e2360b640eb8a5566e7743b18ee73dbad7ca14685455e52",
+          "sha1": "b2b8c560b42c6ddc3cc0ad6422162601544bf763",
+          "md5": "f95f9d84cf731b93d8ab3a7eb280f6e8"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "offline-ai-iosarm64-0.1.0-metadata.jar",
+          "url": "offline-ai-iosarm64-0.1.0-metadata.jar",
+          "size": 16617,
+          "sha512": "ba940f8ebfc94b8604298dc7790a044c33fe52fa71daa02374de5d7e4d2dbe854074bf3b9188ed017eb292e734f5aff3dc4c2bd1e1fce3c0a439d2bac50c7ec3",
+          "sha256": "124426336102102865d96bc9a707e6329502a920d2e8311ebfe7a1f15cd8c7f0",
+          "sha1": "40327f9b18bb6221d30244a501961b57e8e9b34e",
+          "md5": "20ab68986d663f8cf156b862c333d8c9"
+        }
+      ]
+    }
+  ]
+}
